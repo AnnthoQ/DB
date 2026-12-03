@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contómetros · SENATI</title><meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>/* mismo tema que la caja (Ajustes), aplicado antes de pintar */
+try{if(JSON.parse(localStorage.getItem('cfg')||'{}').tema==='claro')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<style>
+/* ---- Tokens: los mismos de la caja y el panel ---- */
+:root{--bg:#000;--ink:#F5F5F7;--soft:#98989F;--line:rgba(255,255,255,.10);--field:rgba(118,118,128,.24);
+ --accent:#0A84FF;--danger:#FF453A;--ok:#30D158;--warn:#FFD60A;
+ --glass:rgba(30,30,32,.52);--glass-edge:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22);--glass-btn:rgba(120,120,128,.26);
+ --solid-card:#1C1C1E;--solid-btn:#2C2C2E;--tint:rgba(118,118,128,.18);
+ --glow-1:rgba(10,132,255,.38);--glow-2:rgba(100,210,255,.18);--glow-3:rgba(10,132,255,.16);
+ --shadow:0 10px 40px rgba(0,0,0,.45);color-scheme:dark}
+:root[data-theme=light]{--bg:#F2F2F7;--ink:#1C1C1E;--soft:#6C6C70;--line:rgba(60,60,67,.14);--field:rgba(118,118,128,.12);
+ --accent:#007AFF;--danger:#FF3B30;--ok:#248A3D;--warn:#B25000;
+ --glass:rgba(255,255,255,.60);--glass-edge:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-btn:rgba(255,255,255,.55);
+ --solid-card:#FFFFFF;--solid-btn:#E5E5EA;--tint:rgba(118,118,128,.10);
+ --glow-1:rgba(0,122,255,.20);--glow-2:rgba(90,200,250,.20);--glow-3:rgba(0,122,255,.10);
+ --shadow:0 10px 30px rgba(0,0,0,.08);color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(70% 55% at 10% -5%,var(--glow-1),transparent 70%),radial-gradient(45% 40% at 85% 30%,var(--glow-3),transparent 70%),
+ radial-gradient(60% 50% at 105% 105%,var(--glow-2),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+header .acc{display:flex;gap:8px;align-items:center}
+h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:-.02em}h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:.78rem;margin:0 0 10px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.num{font-variant-numeric:tabular-nums}.soft{color:var(--soft)}
+.card{background:var(--glass);border:1px solid var(--glass-edge);border-radius:22px;padding:16px;margin-bottom:12px;
+ -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+button,.btn{font:600 .85rem/1.2 inherit;font-family:inherit;cursor:pointer;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+ background-color:var(--accent);color:#fff;padding:9px 14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+ background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .12s,filter .15s}
+button:hover,.btn:hover{filter:brightness(1.08)}button:active,.btn:active{transform:scale(.97)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.sec{background-color:var(--glass-btn);background-image:none;color:var(--ink);border-color:var(--glass-edge);
+ -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.mini{padding:5px 10px;font-size:.78rem;border-radius:10px}
+.grande{padding:12px 20px;font-size:.95rem}
+input{font:inherit;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:12px;padding:9px 11px}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tag{font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.tag.gris{background:var(--tint);color:var(--soft)}
+.tag.mal{background:color-mix(in srgb,var(--danger) 20%,transparent);color:var(--danger)}
+/* Lectura actual */
+.acciones{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.estado{font-size:.88rem;color:var(--soft);display:flex;align-items:center;gap:8px;min-height:1.4em;margin:12px 0 0}
+.estado.err{color:var(--danger)}
+.giro{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:g .8s linear infinite;flex-shrink:0}
+@keyframes g{to{transform:rotate(360deg)}}
+.imps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.imp{background:var(--tint);border-radius:16px;padding:12px 14px}
+.imp .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.imp b{font-size:.95rem}.imp .m{font-size:.74rem;color:var(--soft)}
+.cont{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cont .n{font-size:.8rem;color:var(--soft)}
+.cont .v{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;text-align:right}
+.cont .d{display:block;font-size:.72rem;font-weight:500;color:var(--soft)}
+.cont .d.sube{color:var(--ok)}.cont .d.raro{color:var(--danger)}
+.imp .e{color:var(--danger);font-size:.82rem;margin-top:8px}
+.guardar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.guardar input{flex:1;min-width:200px}
+/* Historial */
+.bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bh h2{margin:0;flex:1}
+.tabla{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:500;color:var(--soft);font-size:.72rem;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+th small{display:block;color:var(--ink);font-weight:600;font-size:.74rem}
+td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.nota{white-space:normal;min-width:120px;max-width:220px;color:var(--soft)}
+td .d{display:block;font-size:.7rem;color:var(--soft)}
+.vacio{color:var(--soft);font-size:.9rem;text-align:center;padding:24px 0}
+.toast{z-index:30;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;
+ background:var(--glass);color:var(--ink);border:1px solid var(--glass-edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.toast.show{opacity:1}.toast.error{background:var(--danger);color:#fff}
+.bloqueo{max-width:420px;margin:12vh auto 0;text-align:center}.bloqueo p{color:var(--soft)}
+.demo{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--warn);color:#000;margin-left:8px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.giro{animation:none}}
+@media (prefers-reduced-transparency:reduce){.card,.toast:not(.error){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--solid-card)}.sec{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:var(--solid-btn)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.toast:not(.error){background:var(--solid-card)}.sec{background-color:var(--solid-btn)}}
+</style></head><body>
+
+<div id="bloqueo" class="wrap"><div class="card bloqueo"><h1>Contómetros · <em>SENATI</em></h1><p id="bloqueoMsg">Cargando…</p>
+ <a class="btn" href="index.html" id="bloqueoIr" hidden>Ir a la caja</a></div></div>
+
+<div id="app" class="wrap" hidden>
+ <header><h1>Contómetros · <em>SENATI</em><span class="demo" id="demoTag" hidden>MODO DEMO</span></h1>
+  <div class="acc"><a class="btn sec" href="panel.html">Panel</a><a class="btn sec" href="index.html">Caja</a></div></header>
+
+ <section class="card" aria-labelledby="actT">
+  <div class="bh"><h2 id="actT">Lectura de las impresoras</h2><span class="tag gris" id="agente">Revisando la oficina…</span></div>
+  <div class="acciones">
+   <button class="grande" id="pedir">Solicitar lectura</button>
+   <span class="soft" style="font-size:.82rem">El equipo de la oficina lee los contadores y los envía aquí.</span>
+  </div>
+  <p class="estado" id="estado" role="status" aria-live="polite"></p>
+  <div id="actual" hidden>
+   <div class="imps" id="imps"></div>
+   <div class="guardar">
+    <input id="nota" maxlength="200" placeholder="Nota (opcional): inicio de mes, cambio de tóner…" aria-label="Nota de la lectura">
+    <button id="guardar">Guardar lectura</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" aria-labelledby="hisT">
+  <div class="bh"><h2 id="hisT">Lecturas guardadas</h2><button class="sec mini" id="csv">Exportar CSV</button></div>
+  <div class="tabla"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <p class="vacio" id="hisVacio" hidden>Aún no hay lecturas guardadas.</p>
+ </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB='https://pvgdkcadqakfercyguhd.supabase.co',
+KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB2Z2RrY2FkcWFrZmVyY3lndWhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzMjI4OTEsImV4cCI6MjA4ODg5ODg5MX0.6K3ei27nBJ6jVwSWskrnpYlTUAs4i3nPbbwTm1eGB9M';
+// ?demo: datos ficticios en el navegador; nunca toca la base
+const DEMO=new URLSearchParams(location.search).has('demo');
+const sb=DEMO?null:supabase.createClient(SB,KEY),$=i=>document.getElementById(i);
+const h=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+let tT;const toast=(m,e)=>{const t=$('toast');clearTimeout(tT);t.textContent=m;t.className='toast show'+(e?' error':'');tT=setTimeout(()=>t.className='toast',3200)};
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+const num=n=>Number(n).toLocaleString('es-PE');
+const fHora=f=>new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(f));
+const fSolo=f=>new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',hour:'2-digit',minute:'2-digit'}).format(new Date(f));
+
+// ---- Datos de demostración ----
+const demo={lecturas:[],sol:null,visto:Date.now(),
+ imps:[{id:'negro',nombre:'NEGRO',modelo:'Canon iR-ADV 8595 III',c:[['101','Total 1',1263211],['504','Lectura (Pequeño)',126079]]},
+  {id:'c7570',nombre:'CANON C7570',modelo:'Canon iR-ADV C7570',c:[['101','Total 1',1522611],['102','Total 2',1537919]]},
+  {id:'konica920',nombre:'KONICA MINOLTA 920',modelo:'Konica Minolta bizhub PRO 920',c:[['tc','Total Count',12695477],['op','Output Paper Count',7795523]]}]};
+function lecturaDemo(diasAtras){const k=Math.max(0,40-diasAtras);
+ return demo.imps.map(i=>({id:i.id,nombre:i.nombre,modelo:i.modelo,ok:true,contadores:i.c.map(([cl,n,v],j)=>({clave:cl,nombre:n,valor:v-diasAtras*(900+j*150)+Math.round(Math.random()*k)}))}))}
+function iniciarDemo(){for(const [d,nota] of [[30,'Inicio de mes'],[21,''],[14,''],[7,'Cambio de tóner NEGRO'],[1,'']])
+ demo.lecturas.push({id:demo.lecturas.length+1,fecha:new Date(Date.now()-d*864e5).toISOString(),nota,impresoras:lecturaDemo(d)})}
+
+// ---- Acceso a datos (Supabase o demo) ----
+async function api(fn,args){
+ if(!DEMO){const{data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+ if(fn==='contometro_estado_agente')return{configurado:true,visto_en:new Date(demo.visto).toISOString(),ahora:new Date().toISOString()};
+ if(fn==='contometro_solicitar'){if(demo.sol&&['pendiente','leyendo'].includes(demo.sol.estado))return demo.sol.id;
+  const s=demo.sol={id:Date.now(),estado:'pendiente',pedido_en:new Date().toISOString()};
+  setTimeout(()=>s.estado='leyendo',1200);
+  setTimeout(()=>{const imps=lecturaDemo(0);imps[2]=Math.random()<.25?{...imps[2],ok:false,error:'sin respuesta SNMP de la impresora',contadores:undefined}:imps[2];
+   Object.assign(s,{estado:'listo',resuelto_en:new Date().toISOString(),resultado:{impresoras:imps}})},3200);return s.id}
+ if(fn==='contometro_guardar'){if(demo.lecturas.some(l=>l.solicitud_id===args.p_solicitud))throw{message:'Esta lectura ya fue guardada'};
+  demo.lecturas.push({id:Date.now(),fecha:demo.sol.resuelto_en,nota:args.p_nota||null,impresoras:demo.sol.resultado.impresoras,solicitud_id:args.p_solicitud});return 1}
+ if(fn==='contometro_borrar'){demo.lecturas=demo.lecturas.filter(l=>l.id!==args.p_id);return null}}
+async function leerSolicitud(id){
+ if(DEMO)return{...demo.sol};
+ const{data,error}=await sb.from('contometro_solicitudes').select('id,estado,resultado,error,pedido_en,resuelto_en').eq('id',id).single();
+ if(error)throw error;return data}
+async function leerLecturas(){
+ if(DEMO)return[...demo.lecturas].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ const{data,error}=await sb.from('contometro_lecturas').select('id,fecha,nota,impresoras,solicitud_id').order('fecha',{ascending:false}).limit(60);
+ if(error)throw error;return data}
+
+// ---- Estado del agente de la oficina ----
+async function revisarAgente(){
+ const t=$('agente');
+ try{const e=await api('contometro_estado_agente');
+  if(!e.configurado){t.className='tag gris';t.textContent='Agente de la oficina sin configurar';return}
+  const hace=e.visto_en?(new Date(e.ahora)-new Date(e.visto_en))/1000:Infinity;
+  if(hace<30){t.className='tag ok';t.textContent='Oficina conectada'}
+  else{t.className='tag warn';t.textContent=e.visto_en?'Oficina sin conexión desde '+fHora(e.visto_en):'La oficina aún no se conectó'}}
+ catch(err){t.className='tag gris';t.textContent='No se pudo revisar la oficina'}}
+
+// ---- Lectura actual ----
+let lecturas=[],actual=null;   // actual: {solicitud, resultado}
+const ultimaDe=(imp,clave)=>{for(const l of lecturas){const i=(l.impresoras||[]).find(x=>x.id===imp);const c=i&&i.ok&&(i.contadores||[]).find(x=>x.clave===clave);if(c)return{valor:c.valor,fecha:l.fecha}}return null};
+function estado(txt,tipo){const e=$('estado');e.replaceChildren();e.className='estado'+(tipo==='err'?' err':'');
+ if(tipo==='giro')e.append(h('span',{className:'giro','aria-hidden':'true'}));e.append(txt)}
+
+$('pedir').onclick=async()=>{
+ const b=$('pedir');b.disabled=true;$('actual').hidden=true;actual=null;
+ try{
+  estado('Enviando el pedido…','giro');
+  const id=await api('contometro_solicitar');
+  const fin=Date.now()+100000;
+  for(;;){
+   const s=await leerSolicitud(id);
+   if(s.estado==='pendiente')estado('Esperando al equipo de la oficina…','giro');
+   else if(s.estado==='leyendo')estado('Leyendo las impresoras…','giro');
+   else if(s.estado==='error'){estado(s.error||'La lectura falló.','err');break}
+   else{actual={solicitud:id,resultado:s.resultado,fecha:s.resuelto_en};pintarActual();
+    const malas=(s.resultado.impresoras||[]).filter(i=>!i.ok).length;
+    estado('Lectura de las '+fSolo(s.resuelto_en)+(malas?' · '+malas+' impresora(s) no respondieron':'')+' · Revísala y guárdala si está bien.');break}
+   if(Date.now()>fin){estado('El equipo de la oficina no respondió. Revisa que esté encendido.','err');break}
+   await esperar(1500)}
+ }catch(err){estado(err.message||'No se pudo pedir la lectura.','err')}
+ finally{b.disabled=false;revisarAgente()}};
+
+function pintarActual(){
+ const c=$('imps');c.replaceChildren();
+ for(const i of actual.resultado.impresoras||[]){
+  const card=h('div',{className:'imp'},h('div',{className:'t'},h('b',{textContent:i.nombre}),h('span',{className:'m',textContent:i.modelo||''})));
+  if(!i.ok)card.append(h('div',{className:'e',textContent:i.error||'No respondió'}));
+  else for(const k of i.contadores||[]){
+   const u=ultimaDe(i.id,k.clave),dif=u?k.valor-u.valor:null;
+   const d=h('span',{className:'d'+(dif>0?' sube':dif<0?' raro':''),textContent:u?(dif>=0?'+':'')+num(dif)+' desde '+fHora(u.fecha):'sin lectura anterior'});
+   card.append(h('div',{className:'cont'},h('span',{className:'n',textContent:k.nombre}),h('span',{className:'v',textContent:num(k.valor)},d)))}
+  c.append(card)}
+ const ok=(actual.resultado.impresoras||[]).some(i=>i.ok);
+ $('guardar').disabled=!ok;$('guardar').textContent='Guardar lectura';$('nota').value='';$('actual').hidden=false}
+
+$('guardar').onclick=async()=>{
+ if(!actual)return;const b=$('guardar');b.disabled=true;
+ try{await api('contometro_guardar',{p_solicitud:actual.solicitud,p_nota:$('nota').value.trim()||null});
+  b.textContent='✓ Guardada';toast('Lectura guardada');await cargarHistorial()}
+ catch(err){b.disabled=false;toast(err.message||'No se pudo guardar',1)}};
+
+// ---- Historial ----
+// Columnas: una por impresora y contador, en el orden en que aparecen
+function columnas(){const cols=[],vistos=new Set();
+ for(const l of [...lecturas].reverse())for(const i of l.impresoras||[])for(const k of i.contadores||[]){const id=i.id+'|'+k.clave;
+  if(!vistos.has(id)){vistos.add(id);cols.push({imp:i.id,impN:i.nombre,clave:k.clave,n:k.nombre})}}
+ return cols}
+const valor=(l,c)=>{const i=(l.impresoras||[]).find(x=>x.id===c.imp);const k=i&&i.ok&&(i.contadores||[]).find(x=>x.clave===c.clave);return k?k.valor:null};
+
+async function cargarHistorial(){
+ try{lecturas=await leerLecturas()}catch(err){toast('Historial: '+(err.message||err),1);return}
+ const cols=columnas(),th=$('th'),tb=$('tb');th.replaceChildren();tb.replaceChildren();
+ $('hisVacio').hidden=lecturas.length>0;th.parentElement.hidden=!lecturas.length;$('csv').disabled=!lecturas.length;
+ if(!lecturas.length)return;
+ th.append(h('tr',{},h('th',{textContent:'Fecha'}),h('th',{textContent:'Nota'}),
+  ...cols.map(c=>h('th',{},h('small',{textContent:c.impN}),c.n)),h('th',{textContent:''})));
+ lecturas.forEach((l,ix)=>{const prev=lecturas[ix+1];
+  tb.append(h('tr',{},h('td',{textContent:fHora(l.fecha)}),h('td',{className:'nota',textContent:l.nota||''}),
+   ...cols.map(c=>{const v=valor(l,c),p=prev?valor(prev,c):null;
+    return h('td',{},v==null?'—':num(v),h('span',{className:'d',textContent:v!=null&&p!=null?(v-p>=0?'+':'')+num(v-p):''}))}),
+   h('td',{},h('button',{className:'sec mini',textContent:'Borrar',onclick:e=>borrar(l,e.currentTarget)}))))})}
+
+async function borrar(l,b){
+ if(!confirm('¿Borrar la lectura del '+fHora(l.fecha)+'?\nQueda registrada en la auditoría.'))return;
+ b.disabled=true;
+ try{await api('contometro_borrar',{p_id:l.id});toast('Lectura borrada');await cargarHistorial();if(actual)pintarActual()}
+ catch(err){b.disabled=false;toast(err.message||'No se pudo borrar',1)}}
+
+$('csv').onclick=()=>{
+ const cols=columnas(),q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ const filas=[['Fecha','Nota',...cols.map(c=>c.impN+' · '+c.n)].map(q).join(';')];
+ for(const l of lecturas)filas.push([fHora(l.fecha),l.nota||'',...cols.map(c=>valor(l,c)??'')].map(q).join(';'));
+ const a=h('a',{href:URL.createObjectURL(new Blob(['﻿'+filas.join('\r\n')],{type:'text/csv;charset=utf-8'})),
+  download:'contometros-'+new Date().toISOString().slice(0,10)+'.csv'});
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+// ---- Acceso: solo administradores ----
+function bloquear(msg,ir){$('bloqueoMsg').textContent=msg;$('bloqueoIr').hidden=!ir;$('bloqueo').hidden=false;$('app').hidden=true}
+async function iniciar(){
+ if(DEMO){iniciarDemo();$('demoTag').hidden=false}
+ else{const{data:{session}}=await sb.auth.getSession();
+  if(!session)return bloquear('Inicia sesión en la caja para entrar.',true);
+  const{data:rol,error}=await sb.rpc('rol_actual');
+  if(error)return bloquear('No se pudo verificar tu cuenta. Recarga la página para intentar de nuevo.');
+  if(rol!=='admin')return bloquear('Los contómetros son solo para administradores.',true)}
+ $('bloqueo').hidden=true;$('app').hidden=false;
+ revisarAgente();setInterval(revisarAgente,15000);cargarHistorial()}
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')bloquear('Tu sesión se cerró.',true)});
+iniciar();
+</script>
+</body></html>

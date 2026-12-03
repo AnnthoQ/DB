@@ -42,6 +42,7 @@ El cierre de caja se llevaba en papel o en hojas de cálculo: los precios cambia
 - **Cierre de caja** (RPC `caja_cerrar`) con turno, operador, desglose por servicio y Yape/Plin con N° de operación.
 - **PDF configurable:** papel, escala y márgenes, con vista previa antes de generarlo.
 - **Ajustes de tema** claro/oscuro, vibración háptica e instalable como app nativa.
+- **Contómetros de impresoras** (`contometros.html`, solo administradores): pide la lectura de los contadores desde la web, la muestra con lo que avanzó cada contador y la guarda en un historial exportable a CSV. La lectura la hace un agente en una PC de la oficina (programa local de Contómetros, `agente-web.ps1`), porque las impresoras solo son visibles en la red interna.
 
 ## Instalación y ejecución local
 
@@ -68,6 +69,7 @@ Abre `http://localhost:8080`.
 DB/
 ├── index.html             # Interfaz, estilos y lógica (auth, búsqueda, caja, PDF)
 ├── panel.html             # Panel de estadísticas para administradores (?demo = datos ficticios)
+├── contometros.html       # Contómetros: pedir, ver y guardar lecturas de impresoras (?demo)
 ├── sw.js                  # Service Worker: caché del shell y librerías CDN
 ├── manifest.webmanifest   # Metadatos de instalación PWA
 ├── supabase/migrations/   # Cambios SQL aplicados al proyecto de Supabase
